@@ -1,0 +1,9 @@
+-d
+/tmp/jcout
+-proc:none
+-Xmaxerrs
+1000000
+-nowarn
+-XDshould-stop.at=FLOW
+-XDrawDiagnostics
+@/tmp/files.txt

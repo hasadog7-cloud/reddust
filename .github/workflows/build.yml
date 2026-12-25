@@ -1,0 +1,35 @@
+name: Build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build
+        run: bash gradlew build
+      - name: Jar icindeki internet adreslerini listele
+        run: |
+          JAR="$(ls "$PWD"/build/libs/reddustpanel-*.jar | head -n1)"
+          mkdir scan && cd scan
+          unzip -q "$JAR"
+          for j in META-INF/jars/*.jar; do
+            [ -f "$j" ] && unzip -qo "$j" -d "nested/$(basename "$j" .jar)"
+          done
+          grep -rahoE "(https?|wss?)://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+" . | sort -u | tee ../urls.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reddustpanel
+          path: |
+            build/libs/*.jar
+            urls.txt
