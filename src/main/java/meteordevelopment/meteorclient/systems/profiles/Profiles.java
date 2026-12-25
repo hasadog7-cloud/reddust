@@ -107,7 +107,6 @@ public class Profiles extends System<Profiles> implements Iterable<Profile> {
                             if (filename.equals("hud.nbt")) p.hud.set(add = true);
                             else if (filename.equals("macros.nbt")) p.macros.set(add = true);
                             else if (filename.equals("modules.nbt")) p.modules.set(add = true);
-                            else if (filename.endsWith(".nbt")) p.waypoints.set(add = true);
                         }
                     }
 
