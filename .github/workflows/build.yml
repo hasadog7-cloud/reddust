@@ -21,7 +21,7 @@ jobs:
       - name: Jar icindeki internet adreslerini listele
         run: |
           JAR="$(ls "$PWD"/build/libs/reddustpanel-*.jar | head -n1)"
-          mkdir scan && cd scan
+          mkdir -p scan/nested && cd scan
           unzip -q "$JAR"
           for j in META-INF/jars/*.jar; do
             [ -f "$j" ] && unzip -qo "$j" -d "nested/$(basename "$j" .jar)"
