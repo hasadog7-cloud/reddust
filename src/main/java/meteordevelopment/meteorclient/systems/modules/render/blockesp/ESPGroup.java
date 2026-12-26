@@ -19,7 +19,7 @@ import java.util.Set;
 public class ESPGroup {
     private static final BlockESP blockEsp = Modules.get().get(BlockESP.class);
 
-    private final Block block;
+    final Block block;
 
     public final UnorderedArrayList<ESPBlock> blocks = new UnorderedArrayList<>();
 

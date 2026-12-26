@@ -5,6 +5,10 @@
 
 package meteordevelopment.meteorclient.systems.modules.render;
 
+import java.util.List;
+import java.util.Comparator;
+import java.util.ArrayList;
+import meteordevelopment.meteorclient.utils.render.ScreenMarker;
 import meteordevelopment.meteorclient.events.render.Render2DEvent;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
 import meteordevelopment.meteorclient.renderer.Renderer2D;
@@ -50,6 +54,22 @@ public class Tracers extends Module {
         .name("entities")
         .description("Select specific entities.")
         .defaultValue(EntityTypes.PLAYER)
+        .build()
+    );
+
+    private final Setting<Integer> maxLines = sgGeneral.add(new IntSetting.Builder()
+        .name("max-lines")
+        .description("En fazla cizgi sayisi, en yakindan baslar. 0 = sinirsiz.")
+        .defaultValue(0)
+        .min(0)
+        .sliderRange(0, 50)
+        .build()
+    );
+
+    private final Setting<Boolean> nearestDistance = sgGeneral.add(new BoolSetting.Builder()
+        .name("nearest-distance")
+        .description("En yakin hedefin mesafesini nisangahin altinda yazar.")
+        .defaultValue(false)
         .build()
     );
 
@@ -222,6 +242,37 @@ public class Tracers extends Module {
         return !PlayerUtils.isWithin(entity, maxDist.get()) || (!Modules.get().isActive(Freecam.class) && entity == mc.player) || !entities.get().contains(entity.getType()) || (ignoreSelf.get() && entity == mc.player) || (ignoreFriends.get() && entity instanceof Player player && Friends.get().isFriend(player)) || (!showInvis.get() && entity.isInvisible()) || !EntityUtils.isInRenderDistance(entity);
     }
 
+    private List<Entity> getTargets() {
+        List<Entity> targets = new ArrayList<>();
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (!shouldBeIgnored(entity)) targets.add(entity);
+        }
+
+        if (maxLines.get() > 0 && targets.size() > maxLines.get()) {
+            targets.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(mc.player)));
+            return targets.subList(0, maxLines.get());
+        }
+
+        return targets;
+    }
+
+    @EventHandler
+    private void onRenderDistance(Render2DEvent event) {
+        if (!nearestDistance.get() || mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden) return;
+
+        Entity nearest = null;
+        for (Entity entity : getTargets()) {
+            if (entity == mc.player) continue;
+            if (nearest == null || entity.distanceToSqr(mc.player) < nearest.distanceToSqr(mc.player)) nearest = entity;
+        }
+        if (nearest == null) return;
+
+        // sets the text scale
+        NametagUtils.to2D(new Vector3d(nearest.getX(), nearest.getY(), nearest.getZ()), 1, false, true);
+        String string = nearest.getName().getString() + " " + Math.round(Math.sqrt(nearest.distanceToSqr(mc.player))) + "m";
+        ScreenMarker.label(event, mc.getWindow().getWidth() / 2.0, mc.getWindow().getHeight() / 2.0 + 30, string, getEntityColor(nearest));
+    }
+
     private Color getEntityColor(Entity entity) {
         Color color;
 
@@ -250,9 +301,7 @@ public class Tracers extends Module {
             return;
         count = 0;
 
-        for (Entity entity : mc.level.entitiesForRendering()) {
-            if (shouldBeIgnored(entity)) continue;
-
+        for (Entity entity : getTargets()) {
             Color color = getEntityColor(entity);
 
             double x = entity.xo + (entity.getX() - entity.xo) * event.tickDelta;
@@ -278,9 +327,7 @@ public class Tracers extends Module {
 
         Renderer2D.COLOR.begin();
 
-        for (Entity entity : mc.level.entitiesForRendering()) {
-            if (shouldBeIgnored(entity)) continue;
-
+        for (Entity entity : getTargets()) {
             Color color = getEntityColor(entity);
 
             if (blinkOffscreen.get())

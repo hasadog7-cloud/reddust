@@ -5,6 +5,14 @@
 
 package meteordevelopment.meteorclient.systems.modules.render.blockesp;
 
+import java.util.HashMap;
+import java.util.Comparator;
+import java.util.ArrayList;
+import org.joml.Vector3d;
+import meteordevelopment.meteorclient.utils.render.ScreenMarker;
+import meteordevelopment.meteorclient.utils.render.NametagUtils;
+import meteordevelopment.meteorclient.renderer.Renderer2D;
+import meteordevelopment.meteorclient.events.render.Render2DEvent;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
@@ -76,6 +84,28 @@ public class BlockESP extends Module {
         .build()
     );
 
+    private final Setting<Integer> maxPerType = sgGeneral.add(new IntSetting.Builder()
+        .name("max-per-type")
+        .description("Her blok turu icin en fazla kac blok cizilsin, en yakindan baslar. 0 = sinirsiz.")
+        .defaultValue(0)
+        .min(0)
+        .sliderRange(0, 200)
+        .build()
+    );
+
+    private final Setting<Integer> arrows = sgGeneral.add(new IntSetting.Builder()
+        .name("arrows")
+        .description("En yakin bloklara ok ve mesafe gosterir (tur basina bir ok). En fazla ok sayisi, 0 = kapali.")
+        .defaultValue(0)
+        .min(0)
+        .sliderRange(0, 8)
+        .build()
+    );
+
+    private final List<ESPBlock> limited = new ArrayList<>();
+    private final List<ESPBlock> arrowTargets = new ArrayList<>();
+    private int ticks;
+
     private final BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
 
     private final Long2ObjectMap<ESPChunk> chunks = new Long2ObjectOpenHashMap<>();
@@ -100,6 +130,8 @@ public class BlockESP extends Module {
             chunks.clear();
             groups.clear();
         }
+        limited.clear();
+        arrowTargets.clear();
 
         for (ChunkAccess chunk : Utils.chunks()) {
             searchChunk(chunk);
@@ -114,6 +146,8 @@ public class BlockESP extends Module {
             chunks.clear();
             groups.clear();
         }
+        limited.clear();
+        arrowTargets.clear();
     }
 
     private void onTickRainbow() {
@@ -234,6 +268,8 @@ public class BlockESP extends Module {
 
         if (lastDimension != dimension) onActivate();
         lastDimension = dimension;
+
+        if (ticks++ % 10 == 0) updateNearest();
     }
 
     @EventHandler
@@ -251,7 +287,13 @@ public class BlockESP extends Module {
                     });
 
                     it.remove();
-                } else chunk.render(event);
+                } else if (maxPerType.get() == 0) chunk.render(event);
+            }
+
+            if (maxPerType.get() > 0) {
+                for (ESPBlock block : limited) {
+                    if (block.loaded) block.render(event);
+                }
             }
 
             if (tracers.get()) {
@@ -259,6 +301,67 @@ public class BlockESP extends Module {
                     group.render(event);
                 }
             }
+        }
+    }
+
+    private void updateNearest() {
+        limited.clear();
+        arrowTargets.clear();
+        if (maxPerType.get() == 0 && arrows.get() == 0) return;
+
+        Map<Block, List<ESPBlock>> byType = new HashMap<>();
+        synchronized (chunks) {
+            for (ESPChunk chunk : chunks.values()) {
+                if (chunk.blocks == null) continue;
+                for (ESPBlock block : chunk.blocks.values()) {
+                    if (block.group != null) byType.computeIfAbsent(block.group.block, _ -> new ArrayList<>()).add(block);
+                }
+            }
+        }
+
+        for (List<ESPBlock> list : byType.values()) {
+            list.sort(Comparator.comparingDouble(this::distanceTo));
+            if (maxPerType.get() > 0) limited.addAll(list.subList(0, Math.min(maxPerType.get(), list.size())));
+            arrowTargets.add(list.getFirst());
+        }
+
+        arrowTargets.sort(Comparator.comparingDouble(this::distanceTo));
+    }
+
+    private double distanceTo(ESPBlock block) {
+        return mc.player.distanceToSqr(block.x + 0.5, block.y + 0.5, block.z + 0.5);
+    }
+
+    @EventHandler
+    private void onRender2D(Render2DEvent event) {
+        if (arrows.get() == 0 || mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden) return;
+
+        double centerX = mc.getWindow().getWidth() / 2.0;
+        double centerY = mc.getWindow().getHeight() / 2.0;
+        int count = Math.min(arrows.get(), arrowTargets.size());
+
+        for (int i = 0; i < count; i++) {
+            ESPBlock block = arrowTargets.get(i);
+            if (block.group == null) continue;
+
+            Vector3d projection = new Vector3d(block.x + 0.5, block.y + 0.5, block.z + 0.5);
+            NametagUtils.to2D(projection, 1, false, true);
+            double angle = Math.atan2(projection.y - centerY, projection.x - centerX);
+            double cos = Math.cos(angle), sin = Math.sin(angle);
+            SettingColor color = getBlockData(block.group.block).tracerColor;
+
+            double tipX = centerX + cos * 90, tipY = centerY + sin * 90;
+            Renderer2D.COLOR.begin();
+            Renderer2D.COLOR.triangle(
+                tipX, tipY,
+                tipX - cos * 18 - sin * 9, tipY - sin * 18 + cos * 9,
+                tipX - cos * 18 + sin * 9, tipY - sin * 18 - cos * 9,
+                color
+            );
+            Renderer2D.COLOR.render();
+
+            String string = block.group.block.getName().getString() + " " + Math.round(Math.sqrt(distanceTo(block))) + "m";
+            ScreenMarker.label(event, centerX + cos * 130, centerY + sin * 130, string, color);
         }
     }
 

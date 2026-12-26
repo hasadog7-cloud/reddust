@@ -5,9 +5,7 @@
   "version": "${version}",
   "description": "Redstone destek modu",
   "authors": [
-    "MineGame159",
-    "squidoodly",
-    "seasnail"
+    "reddust"
   ],
   "license": "GPL-3.0",
   "icon": "assets/reddustpanel/icon.png",
@@ -46,5 +44,10 @@
     "sodium": "<0.9.1",
     "morechathistory": "*",
     "lithium": "<0.22.1"
-  }
+  },
+  "contributors": [
+    "MineGame159",
+    "squidoodly",
+    "seasnail"
+  ]
 }

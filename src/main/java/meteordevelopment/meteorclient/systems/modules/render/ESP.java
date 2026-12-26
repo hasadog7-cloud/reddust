@@ -5,6 +5,9 @@
 
 package meteordevelopment.meteorclient.systems.modules.render;
 
+import java.util.*;
+import meteordevelopment.meteorclient.utils.Utils;
+import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.events.render.Render2DEvent;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
 import meteordevelopment.meteorclient.renderer.Renderer2D;
@@ -225,6 +228,49 @@ public class ESP extends Module {
         super(Categories.Render, "esp", "Renders entities through walls.");
     }
 
+    private final Setting<Integer> maxPerType = sgGeneral.add(new IntSetting.Builder()
+        .name("max-per-type")
+        .description("Her tur icin en fazla kac tanesi gosterilsin, en yakindan baslar. 0 = sinirsiz.")
+        .defaultValue(0)
+        .min(0)
+        .sliderRange(0, 100)
+        .build()
+    );
+
+    /** Entities inside the limit, refreshed every tick. */
+    private final Set<Entity> nearest = new HashSet<>();
+
+    @Override
+    public void onActivate() {
+        updateNearest();
+    }
+
+    @Override
+    public void onDeactivate() {
+        nearest.clear();
+    }
+
+    @EventHandler
+    private void onTick(TickEvent.Post event) {
+        updateNearest();
+    }
+
+    private void updateNearest() {
+        nearest.clear();
+        if (maxPerType.get() == 0 || !Utils.canUpdate()) return;
+
+        Map<EntityType<?>, List<Entity>> byType = new HashMap<>();
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity == mc.player && ignoreSelf.get()) continue;
+            if (entities.get().contains(entity.getType())) byType.computeIfAbsent(entity.getType(), _ -> new ArrayList<>()).add(entity);
+        }
+
+        for (List<Entity> list : byType.values()) {
+            list.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(mc.player)));
+            nearest.addAll(list.subList(0, Math.min(maxPerType.get(), list.size())));
+        }
+    }
+
     // Box
 
     @EventHandler
@@ -362,6 +408,7 @@ public class ESP extends Module {
         if (drawAsTarget(entity)) return false;
         if (!entities.get().contains(entity.getType())) return true;
         if (entity == mc.player && ignoreSelf.get()) return true;
+        if (maxPerType.get() > 0 && !nearest.contains(entity)) return true;
         if (entity == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) return true;
         return !EntityUtils.isInRenderDistance(entity);
     }

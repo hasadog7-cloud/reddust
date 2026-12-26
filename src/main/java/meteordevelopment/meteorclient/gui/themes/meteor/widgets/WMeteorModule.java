@@ -77,7 +77,7 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
             renderer.quad(x, y, width * animationProgress1, height, theme.moduleBackground.get());
         }
         if (animationProgress2 > 0) {
-            renderer.quad(x, y + height * (1 - animationProgress2), theme.scale(2), height * animationProgress2, theme.accentColor.get());
+            renderer.quad(x, y, width * animationProgress2, height, theme.moduleActive.get());
         }
 
         double x = this.x + pad;

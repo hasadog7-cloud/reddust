@@ -129,8 +129,18 @@ public class MeteorClient implements ClientModInitializer {
         }));
     }
 
+    private boolean panelWasOpen;
+
     @EventHandler
     private void onTick(TickEvent.Post event) {
+        // Save as soon as the menu is closed: on phones the game is often killed without running the shutdown hook
+        boolean panelOpen = mc.gui.screen() instanceof WidgetScreen;
+        if (panelWasOpen && !panelOpen) {
+            Systems.save();
+            GuiThemes.save();
+        }
+        panelWasOpen = panelOpen;
+
         if (mc.gui.screen() == null && mc.gui.overlay() == null && KeyBinds.OPEN_COMMANDS.consumeClick()) {
             mc.gui.setScreen(new ChatScreen(Config.get().prefix.get(), true));
         }

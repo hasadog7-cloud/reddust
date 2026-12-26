@@ -115,6 +115,7 @@ public class MeteorGuiTheme extends GuiTheme {
         new SettingColor(40, 40, 40, 200)
     );
 
+    public final Setting<SettingColor> moduleActive = color(sgBackgroundColors, "module-active", "Color of a module that is turned on.", new SettingColor(185, 30, 30));
     public final Setting<SettingColor> moduleBackground = color(sgBackgroundColors, "module-background", "Color of module background when active.", new SettingColor(50, 50, 50));
 
     // Outline

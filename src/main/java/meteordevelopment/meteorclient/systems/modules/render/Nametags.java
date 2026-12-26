@@ -58,6 +58,20 @@ public class Nametags extends Module {
 
     // General
 
+    private final Setting<Boolean> groupItems = settings.getDefaultGroup().add(new BoolSetting.Builder()
+        .name("group-items")
+        .description("Ayni blokta duran ayni esyalari tek yazida toplar.")
+        .defaultValue(false)
+        .build()
+    );
+
+    private final Setting<Boolean> visibleItemsOnly = settings.getDefaultGroup().add(new BoolSetting.Builder()
+        .name("visible-items-only")
+        .description("Yalnizca gordugun yerdeki esyalarin yazisini gosterir.")
+        .defaultValue(false)
+        .build()
+    );
+
     private final Setting<Set<EntityType<?>>> entities = sgGeneral.add(new EntityTypeListSetting.Builder()
         .name("entities")
         .description("Select entities to draw nametags on.")
@@ -306,6 +320,7 @@ public class Nametags extends Module {
     private final double[] itemWidths = new double[6];
 
     private final List<Entity> entityList = new ArrayList<>();
+    private final java.util.Map<Entity, Integer> groupCounts = new java.util.HashMap<>();
 
     public Nametags() {
         super(Categories.Render, "nametags", "Displays customizable nametags above players, items and other entities.");
@@ -328,6 +343,7 @@ public class Nametags extends Module {
     @EventHandler
     private void onTick(TickEvent.Post event) {
         entityList.clear();
+        groupCounts.clear();
 
         boolean freecamNotActive = !Modules.get().isActive(Freecam.class);
         boolean notThirdPerson = mc.options.getCameraType().isFirstPerson();
@@ -349,6 +365,24 @@ public class Nametags extends Module {
         }
 
         entityList.sort(Comparator.comparing(e -> e.distanceToSqr(cameraPos)));
+
+        if (visibleItemsOnly.get()) entityList.removeIf(e -> e instanceof ItemEntity && !PlayerUtils.canSeeEntity(e));
+        if (groupItems.get()) groupDroppedItems();
+    }
+
+    /** Keeps the nearest of the same items lying in the same block and remembers their total. */
+    private void groupDroppedItems() {
+        java.util.Map<String, Entity> first = new java.util.HashMap<>();
+
+        entityList.removeIf(e -> {
+            if (!(e instanceof ItemEntity item)) return false;
+
+            String key = item.getItem().getHoverName().getString() + item.blockPosition().asLong();
+            Entity kept = first.putIfAbsent(key, e);
+            groupCounts.merge(kept == null ? e : kept, item.getItem().getCount(), Integer::sum);
+
+            return kept != null;
+        });
     }
 
     @EventHandler
@@ -365,8 +399,8 @@ public class Nametags extends Module {
             if (NametagUtils.to2D(pos, scale.get())) {
                 switch (entity) {
                     case Player player -> renderNametagPlayer(event, player, shadow);
-                    case ItemEntity item -> renderNametagItem(event.graphics, item.getItem(), shadow);
-                    case ItemFrame itemFrame -> renderNametagItem(event.graphics, itemFrame.getItem(), shadow);
+                    case ItemEntity item -> renderNametagItem(event.graphics, item.getItem(), groupCounts.getOrDefault(item, item.getItem().getCount()), shadow);
+                    case ItemFrame itemFrame -> renderNametagItem(event.graphics, itemFrame.getItem(), itemFrame.getItem().getCount(), shadow);
                     case PrimedTnt tnt -> renderTntNametag(event.graphics, ticksToTime(tnt.getFuse()), shadow);
                     case MinecartTNT minecartTNT -> renderTntNametag(event.graphics, ticksToTime(minecartTNT.getFuse()), shadow);
                     case LivingEntity living -> renderGenericLivingNametag(event.graphics, living, shadow);
@@ -594,14 +628,14 @@ public class Nametags extends Module {
         NametagUtils.end(event.graphics);
     }
 
-    private void renderNametagItem(GuiGraphicsExtractor graphics, ItemStack stack, boolean shadow) {
+    private void renderNametagItem(GuiGraphicsExtractor graphics, ItemStack stack, int total, boolean shadow) {
         if (stack.isEmpty()) return;
 
         TextRenderer text = TextRenderer.get();
         NametagUtils.begin(pos, graphics);
 
         String name = Names.get(stack);
-        String count = " x" + stack.getCount();
+        String count = " x" + total;
 
         double nameWidth = text.getWidth(name, shadow);
         double countWidth = text.getWidth(count, shadow);
