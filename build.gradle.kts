@@ -68,6 +68,7 @@ dependencies {
     // AltMenu (needs Fabric API at runtime)
     compileOnly(fabricApi.module("fabric-lifecycle-events-v1", fapiVersion))
     compileOnly(fabricApi.module("fabric-screen-api-v1", fapiVersion))
+    compileOnly(fabricApi.module("fabric-key-mapping-api-v1", fapiVersion))
 
     // Compat fixes
     compileOnly(fabricApi.module("fabric-renderer-indigo", fapiVersion))
