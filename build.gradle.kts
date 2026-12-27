@@ -18,10 +18,6 @@ base {
 
 repositories {
     maven {
-        name = "meteor-maven"
-        url = uri("https://maven.meteordev.org/releases")
-    }
-    maven {
         name = "ViaVersion"
         url = uri("https://repo.viaversion.com")
     }
@@ -82,8 +78,6 @@ dependencies {
     compileOnly(libs.modmenu)
 
     // Libraries (JAR-in-JAR)
-    jij(libs.orbit)
-    jij(libs.starscript)
     jij(libs.reflections)
     jij(libs.netty.handler.proxy) { isTransitive = false }
     jij(libs.netty.codec.socks) { isTransitive = false }
