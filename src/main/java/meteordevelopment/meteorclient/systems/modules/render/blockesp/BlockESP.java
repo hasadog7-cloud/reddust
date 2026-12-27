@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.systems.modules.render.blockesp;
 
+import meteordevelopment.meteorclient.utils.render.RenderUtils;
 import java.util.HashMap;
 import java.util.Comparator;
 import java.util.ArrayList;
@@ -93,12 +94,11 @@ public class BlockESP extends Module {
         .build()
     );
 
-    private final Setting<Integer> arrows = sgGeneral.add(new IntSetting.Builder()
-        .name("arrows")
-        .description("En yakin bloklara ok ve mesafe gosterir (tur basina bir ok). En fazla ok sayisi, 0 = kapali.")
-        .defaultValue(0)
-        .min(0)
-        .sliderRange(0, 8)
+    private final Setting<TracerStyle> tracerStyle = sgGeneral.add(new EnumSetting.Builder<TracerStyle>()
+        .name("tracer-style")
+        .description("Cizgi: her bloga cizgi. Ok: her blok turu icin yalnizca en yakinina ok ve mesafe.")
+        .defaultValue(TracerStyle.Cizgi)
+        .visible(tracers::get)
         .build()
     );
 
@@ -296,7 +296,15 @@ public class BlockESP extends Module {
                 }
             }
 
-            if (tracers.get()) {
+            if (tracers.get() && !useArrows() && maxPerType.get() > 0) {
+                for (ESPBlock block : limited) {
+                    if (block.group == null) continue;
+                    ESPBlockData data = getBlockData(block.group.block);
+                    if (data.tracer) event.renderer.line(RenderUtils.center.x, RenderUtils.center.y, RenderUtils.center.z, block.x + 0.5, block.y + 0.5, block.z + 0.5, data.tracerColor);
+                }
+            }
+
+            if (tracers.get() && !useArrows() && maxPerType.get() == 0) {
                 for (ESPGroup group : groups) {
                     group.render(event);
                 }
@@ -307,7 +315,7 @@ public class BlockESP extends Module {
     private void updateNearest() {
         limited.clear();
         arrowTargets.clear();
-        if (maxPerType.get() == 0 && arrows.get() == 0) return;
+        if (maxPerType.get() == 0 && !useArrows()) return;
 
         Map<Block, List<ESPBlock>> byType = new HashMap<>();
         synchronized (chunks) {
@@ -334,23 +342,29 @@ public class BlockESP extends Module {
 
     @EventHandler
     private void onRender2D(Render2DEvent event) {
-        if (arrows.get() == 0 || mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden) return;
+        if (!useArrows() || mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden) return;
 
         double centerX = mc.getWindow().getWidth() / 2.0;
         double centerY = mc.getWindow().getHeight() / 2.0;
-        int count = Math.min(arrows.get(), arrowTargets.size());
+        List<Double> used = new ArrayList<>();
 
-        for (int i = 0; i < count; i++) {
-            ESPBlock block = arrowTargets.get(i);
-            if (block.group == null) continue;
+        for (ESPBlock block : arrowTargets) {
+            if (block.group == null || !getBlockData(block.group.block).tracer) continue;
 
             Vector3d projection = new Vector3d(block.x + 0.5, block.y + 0.5, block.z + 0.5);
             NametagUtils.to2D(projection, 1, false, true);
             double angle = Math.atan2(projection.y - centerY, projection.x - centerX);
             double cos = Math.cos(angle), sin = Math.sin(angle);
+
+            // arrows pointing the same way get longer so that they and their labels stay apart
+            double radius = 90;
+            for (double other : used) {
+                if (Math.abs(Math.atan2(Math.sin(angle - other), Math.cos(angle - other))) < 0.4) radius += 80;
+            }
+            used.add(angle);
             SettingColor color = getBlockData(block.group.block).tracerColor;
 
-            double tipX = centerX + cos * 90, tipY = centerY + sin * 90;
+            double tipX = centerX + cos * radius, tipY = centerY + sin * radius;
             Renderer2D.COLOR.begin();
             Renderer2D.COLOR.triangle(
                 tipX, tipY,
@@ -361,8 +375,17 @@ public class BlockESP extends Module {
             Renderer2D.COLOR.render();
 
             String string = block.group.block.getName().getString() + " " + Math.round(Math.sqrt(distanceTo(block))) + "m";
-            ScreenMarker.label(event, centerX + cos * 130, centerY + sin * 130, string, color);
+            ScreenMarker.label(event, centerX + cos * (radius + 40), centerY + sin * (radius + 40), string, color);
         }
+    }
+
+    private boolean useArrows() {
+        return tracers.get() && tracerStyle.get() == TracerStyle.Ok;
+    }
+
+    public enum TracerStyle {
+        Cizgi,
+        Ok
     }
 
     @Override

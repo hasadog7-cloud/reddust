@@ -95,6 +95,13 @@ public class SettingColor extends Color {
     @Override
     public SettingColor fromTag(CompoundTag tag) {
         super.fromTag(tag);
+
+        // Saved themes still hold the old purple defaults
+        if (r == 145 && g == 61 && b == 226) { r = 185; g = 30; b = 30; }
+        else if (r == 130 && g == 0 && b == 255) { r = 200; g = 30; b = 30; }
+        else if (r == 140 && g == 30 && b == 255) { r = 220; g = 55; b = 55; }
+        else if (r == 150 && g == 60 && b == 255) { r = 235; g = 80; b = 80; }
+
         rainbow = tag.getBooleanOr("rainbow", false);
         return this;
     }

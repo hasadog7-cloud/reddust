@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.gui.screens;
 
+import meteordevelopment.meteorclient.utils.misc.Turkish;
 import com.mojang.datafixers.util.Pair;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.tabs.TabScreen;
@@ -51,8 +52,8 @@ public class ModulesScreen extends TabScreen {
         // Help
         if (theme.modulesHelpText()) {
             WVerticalList help = add(theme.verticalList()).pad(4).bottom().widget();
-            help.add(theme.label("Left click - Toggle module"));
-            help.add(theme.label("Right click - Open module settings"));
+            help.add(theme.label("Sol tık: aç / kapat"));
+            help.add(theme.label("Sağ tık: ayarlar"));
         }
     }
 
@@ -65,7 +66,7 @@ public class ModulesScreen extends TabScreen {
     // Category
 
     protected WWindow createCategory(WContainer c, Category category, List<Module> moduleList) {
-        WWindow w = theme.window(category.name);
+        WWindow w = theme.window(Turkish.label(category.name));
         w.id = category.name;
         w.padding = 0;
         w.spacing = 0;
@@ -123,7 +124,7 @@ public class ModulesScreen extends TabScreen {
     }
 
     protected WWindow createSearch(WContainer c) {
-        WWindow w = theme.window("Search");
+        WWindow w = theme.window("Ara");
         w.id = "search";
         searchWindow = w;
 
@@ -179,7 +180,7 @@ public class ModulesScreen extends TabScreen {
         boolean hasFavorites = Modules.get().getAll().stream().anyMatch(module -> module.favorite);
         if (!hasFavorites) return null;
 
-        WWindow w = theme.window("Favorites");
+        WWindow w = theme.window("Favoriler");
         w.id = "favorites";
         w.padding = 0;
         w.spacing = 0;
@@ -206,7 +207,7 @@ public class ModulesScreen extends TabScreen {
             }
         }
 
-        modules.sort((o1, o2) -> String.CASE_INSENSITIVE_ORDER.compare(o1.name, o2.name));
+        modules.sort((o1, o2) -> String.CASE_INSENSITIVE_ORDER.compare(o1.title, o2.title));
 
         for (Module module : modules) {
             w.add(theme.module(module)).expandX();

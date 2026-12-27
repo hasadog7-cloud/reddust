@@ -487,5 +487,6 @@ public class Modules extends System<Modules> {
         add(new SoundBlocker());
         add(new Spam());
         add(new WebhookNotify());
+        add(new AltMenuModule());
     }
 }

@@ -3,7 +3,7 @@
   "name": "reddustpanel",
   "id": "reddustpanel",
   "version": "${version}",
-  "description": "Redstone destek modu",
+  "description": "Redstone destek modu. Meteor Client tabanlı (GPL-3.0).",
   "authors": [
     "reddust"
   ],
@@ -12,7 +12,8 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "meteordevelopment.meteorclient.MeteorClient"
+      "meteordevelopment.meteorclient.MeteorClient",
+      "altmenu.AltMenu"
     ],
     "modmenu": [
       "meteordevelopment.meteorclient.modintegration.ModMenuIntegration"
@@ -35,7 +36,8 @@
   "depends": {
     "java": ">=${jdk_version}",
     "minecraft": "${minecraft_version}",
-    "fabricloader": ">=${loader_version}"
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*"
   },
   "breaks": {
     "optifabric": "*",
@@ -43,11 +45,7 @@
     "origins": "*",
     "sodium": "<0.9.1",
     "morechathistory": "*",
-    "lithium": "<0.22.1"
-  },
-  "contributors": [
-    "MineGame159",
-    "squidoodly",
-    "seasnail"
-  ]
+    "lithium": "<0.22.1",
+    "altmenu": "*"
+  }
 }

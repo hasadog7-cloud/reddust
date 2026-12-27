@@ -69,6 +69,10 @@ dependencies {
     modInclude(fabricApi.module("fabric-api-base", fapiVersion))
     modInclude(fabricApi.module("fabric-resource-loader-v1", fapiVersion))
 
+    // AltMenu (needs Fabric API at runtime)
+    compileOnly(fabricApi.module("fabric-lifecycle-events-v1", fapiVersion))
+    compileOnly(fabricApi.module("fabric-screen-api-v1", fapiVersion))
+
     // Compat fixes
     compileOnly(fabricApi.module("fabric-renderer-indigo", fapiVersion))
     compileOnly(libs.sodium) { isTransitive = false }

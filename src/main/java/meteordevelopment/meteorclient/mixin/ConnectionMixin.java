@@ -31,6 +31,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.server.network.EventLoopGroupHolder;
 import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -42,6 +43,9 @@ import java.util.Iterator;
 
 @Mixin(Connection.class)
 public abstract class ConnectionMixin {
+    @Unique
+    private static volatile boolean reddustpanel$localTarget;
+
     @Inject(method = "channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/protocol/Packet;)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;genericsFtw(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;)V", shift = At.Shift.BEFORE), cancellable = true)
     private void onHandlePacket(ChannelHandlerContext ctx, Packet<?> packet, CallbackInfo ci) {
@@ -56,6 +60,7 @@ public abstract class ConnectionMixin {
 
     @Inject(method = "connect(Ljava/net/InetSocketAddress;Lnet/minecraft/server/network/EventLoopGroupHolder;Lnet/minecraft/network/Connection;)Lio/netty/channel/ChannelFuture;", at = @At("HEAD"))
     private static void onConnect(InetSocketAddress address, EventLoopGroupHolder eventLoopGroupHolder, Connection connection, CallbackInfoReturnable<ChannelFuture> cir) {
+        reddustpanel$localTarget = address.getAddress() != null && address.getAddress().isLoopbackAddress();
         MeteorClient.EVENT_BUS.post(ServerConnectEndEvent.get(address));
     }
 
@@ -85,7 +90,7 @@ public abstract class ConnectionMixin {
         if (inboundDirection != PacketFlow.CLIENTBOUND || local) return;
 
         Proxy proxy = Proxies.get().getEnabled();
-        if (proxy == null) return;
+        if (proxy == null || reddustpanel$localTarget) return;
 
         switch (proxy.type.get()) {
             case Socks4 ->

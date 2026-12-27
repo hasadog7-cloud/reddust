@@ -48,7 +48,10 @@ public class AutoReconnect extends Module {
     private class StaticListener {
         @EventHandler
         private void onGameJoined(ServerConnectBeginEvent event) {
-            lastServerConnection = new ObjectObjectImmutablePair<>(event.address, event.info);
+            // AltMenu takes a background character over through a local address: never reconnect around it
+            String host = event.address.getHost();
+            boolean local = host.equals("127.0.0.1") || host.equals("localhost");
+            lastServerConnection = local ? null : new ObjectObjectImmutablePair<>(event.address, event.info);
         }
     }
 }

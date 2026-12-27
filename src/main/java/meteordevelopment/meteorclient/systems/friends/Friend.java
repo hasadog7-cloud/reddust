@@ -43,6 +43,10 @@ public class Friend implements ISerializable<Friend>, Comparable<Friend> {
         this(name, null);
     }
 
+    public @Nullable UUID getId() {
+        return id;
+    }
+
     public String getName() {
         return name;
     }
