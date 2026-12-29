@@ -38,6 +38,7 @@ public class Turkish {
             case "Friends" -> "Arkadaşlar";
             case "Macros" -> "Makrolar";
             case "Profiles" -> "Profiller";
+            case "Servers" -> "Sunucular";
             default -> name;
         };
     }
@@ -47,6 +48,8 @@ public class Turkish {
     }
 
     static {
+        add("auto-log", "Otomatik Çıkış", "Canın azalınca, totemin bitince ya da yabancı biri yaklaşınca sunucudan çıkar.");
+        add("vanilla", "Vanilya", "Dokununca hileler ve ekran yazıları kapanır. Tekrar dokununca eski halin geri gelir.");
         add("altmenu", "AltMenu", "Sol tık: hesap menüsünü açar. Sağ tık: tuşlar ve karakterin kaçmayacağı arkadaşlar.");
         add("ambience", "Ortam Renkleri", "Gökyüzü, sis, yaprak gibi çevre öğelerinin rengini değiştirir. Yalnızca senin ekranında.");
         add("anti-afk", "AFK Koruması", "Beklerken küçük hareketler yaparak sunucunun seni atmasını önlemeye çalışır.");

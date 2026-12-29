@@ -28,6 +28,7 @@ public class Tabs {
         add(new FriendsTab());
         add(new MacrosTab());
         add(new ProfilesTab());
+        add(new ServersTab());
     }
 
     public static void add(Tab tab) {

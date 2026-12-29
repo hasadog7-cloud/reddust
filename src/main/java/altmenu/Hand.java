@@ -7,12 +7,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.*;
 
 /** Oyundaki hesapta otomatik tik: oyunun kendi saldiri/kullanma tuslarina basar. */
-final class Hand {
+public final class Hand {
     private Hand() {}
     /** Araci olmadan dogrudan oyundaki hesabin ayari. */
     static final AutoClick DIRECT = new AutoClick();
     private static boolean attackHeld, useHeld;
     private static Object level;
+
+    /** Vanilya moduna gecerken oyundaki hesabin oto tiki durur. */
+    public static void stopDirect() { DIRECT.reset(); }
 
     /** Paneldeki dugmelerin degistirdigi ayar; karakter ne arkada ne oyundaysa null. */
     static AutoClick of(Minecraft mc, String name) {

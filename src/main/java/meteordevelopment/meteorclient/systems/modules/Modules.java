@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.systems.modules;
 
+import meteordevelopment.meteorclient.systems.modules.combat.AutoLog;
+import meteordevelopment.meteorclient.systems.modules.misc.Vanilla;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -59,6 +61,8 @@ public class Modules extends System<Modules> {
     private @Nullable Module moduleToBind;
     private boolean awaitingKeyRelease = false;
     private boolean deactivating = false;
+    /** While true, toggling only flips the state; onGameJoined activates the modules afterwards. */
+    private boolean switching = false;
 
     public Modules() {
         super("modules");
@@ -146,6 +150,14 @@ public class Modules extends System<Modules> {
 
     public boolean isDeactivating() {
         return deactivating;
+    }
+
+    public boolean isSwitching() {
+        return switching;
+    }
+
+    public void setSwitching(boolean switching) {
+        this.switching = switching;
     }
 
     public Collection<Module> getActive() {
@@ -408,6 +420,7 @@ public class Modules extends System<Modules> {
 
     private void initCombat() {
         add(new AutoTotem());
+        add(new AutoLog());
     }
 
     private void initPlayer() {
@@ -488,5 +501,6 @@ public class Modules extends System<Modules> {
         add(new Spam());
         add(new WebhookNotify());
         add(new AltMenuModule());
+        add(new Vanilla());
     }
 }

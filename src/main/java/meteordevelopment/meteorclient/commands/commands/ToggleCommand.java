@@ -31,7 +31,7 @@ public class ToggleCommand extends Command {
                 )
                 .then(literal("off")
                     .executes(_ -> {
-                        Modules.get().getActive().forEach(Module::toggle);
+                        new java.util.ArrayList<>(Modules.get().getActive()).forEach(Module::toggle);
                         Hud.get().active = false;
                         return SINGLE_SUCCESS;
                     })
