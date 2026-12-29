@@ -13,7 +13,7 @@ base {
     archivesName = archivesBaseName
     group = mavenGroup
 
-    version = "0.0.1"
+    version = "0.0.5"
 }
 
 repositories {
