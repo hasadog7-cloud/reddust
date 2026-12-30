@@ -44,7 +44,7 @@ final class Secret {
     static String open(String value, Path keyFile) throws IOException, GeneralSecurityException {
         if (!value.startsWith(PREFIX)) return value;
         byte[] all = Base64.getDecoder().decode(value.substring(PREFIX.length()));
-        if (all.length < 12 + 16) throw new GeneralSecurityException("Bozuk sifreli deger");
+        if (all.length < 12 + 16) throw new GeneralSecurityException("Bozuk şifreli değer");
         Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
         c.init(Cipher.DECRYPT_MODE, key(keyFile), new GCMParameterSpec(128, all, 0, 12));
         return new String(c.doFinal(all, 12, all.length - 12), StandardCharsets.UTF_8);

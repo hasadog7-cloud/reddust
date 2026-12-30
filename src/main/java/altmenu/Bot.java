@@ -203,7 +203,7 @@ class Bot extends BotPlay {
         disconnect();
         Proxy.Client c;
         synchronized (cache) { c = client; }
-        if (c != null) c.fail("Sunucu baglantisi: " + reason);
+        if (c != null) c.fail("Sunucu bağlantısı: " + reason);
         synchronized (cache) { cache.clear(); }
     }
 

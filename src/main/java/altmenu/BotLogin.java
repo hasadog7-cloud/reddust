@@ -58,7 +58,7 @@ class BotLogin extends BotBase {
             case "transfer" -> throw transfer(p);
             case "disconnect" -> throw readKick(p);
             case "finish_configuration" -> { sendConfig("finish_configuration", 3, d -> {}); state = PLAY; note("Aşama: dünyaya geçiliyor"); }
-            case "show_dialog" -> note("Sunucu bir iletişim penceresi açtı (panelde gösterilemiyor)");
+            case "show_dialog" -> note("Sunucu bir iletişim penceresi açtı (panelde gösterilemiyor; gerekirse doğrudan oyuna girip onayla)");
             case "keep_alive" -> { long k = p.readLong(); sendConfig("keep_alive", 4, d -> d.writeLong(k)); }
             case "ping" -> { int k = p.readInt(); sendConfig("pong", 5, d -> d.writeInt(k)); }
             case "resource_pack_push" -> pack(configOutId("resource_pack", 6), p);

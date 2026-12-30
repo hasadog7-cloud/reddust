@@ -151,7 +151,7 @@ fun toMinecraftCompat(version: String): String {
 
 tasks {
     processResources {
-        val buildNumber = providers.gradleProperty("build_number").getOrElse("")
+        val buildNumber = providers.gradleProperty("build_number").orElse(providers.environmentVariable("GITHUB_RUN_NUMBER")).getOrElse("dev")
 
         val propertyMap = mapOf(
             "version" to project.version,

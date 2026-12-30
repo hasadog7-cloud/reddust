@@ -50,6 +50,8 @@ public class Turkish {
     static {
         add("auto-log", "Otomatik Çıkış", "Canın azalınca, totemin bitince ya da yabancı biri yaklaşınca sunucudan çıkar.");
         add("vanilla", "Vanilya", "Dokununca hileler ve ekran yazıları kapanır. Tekrar dokununca eski halin geri gelir.");
+        add("afk-mode", "AFK Tasarruf Modu", "AFK kalırken FPS, görüş mesafesi, ses ve efektleri kısarak RAM ve CPU kullanımını düşürür.");
+        add("performance-mode", "Performans Modu", "Oynanışı bozmadan parçacık, bulut, gölge ve uzak çizim yükünü kısar.");
         add("altmenu", "AltMenu", "Sol tık: hesap menüsünü açar. Sağ tık: tuşlar ve karakterin kaçmayacağı arkadaşlar.");
         add("ambience", "Ortam Renkleri", "Gökyüzü, sis, yaprak gibi çevre öğelerinin rengini değiştirir. Yalnızca senin ekranında.");
         add("anti-afk", "AFK Koruması", "Beklerken küçük hareketler yaparak sunucunun seni atmasını önlemeye çalışır.");

@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 /** Karakteri arkada baglama ve oyunu ona gecirme. */
 final class Switcher {
     private Switcher() {}
-    private static final Path SAVED = FabricLoader.getInstance().getConfigDir().resolve("altmenu-adres.txt");
+    private static final Path SAVED = ConfigPaths.resolve("altmenu-adres.txt");
 
     static String saved() {
         try { return Files.readString(SAVED).trim(); } catch (Exception e) { return null; }

@@ -37,7 +37,7 @@ final class Frames {
             if (total != declared) throw new IOException("Sikistirilmis paket uzunlugu uyusmuyor");
             return out.toByteArray();
         } catch (ZipException e) {
-            throw new IOException("Bozuk sikistirilmis paket", e);
+            throw new IOException("Bozuk sıkıştırılmış paket", e);
         }
     }
 

@@ -63,7 +63,7 @@ class Proxy {
                 DataOutputStream d = new DataOutputStream(raw);
                 Codec.varInt(d, stage == 0 ? 0 : stage == 1 ? 2 : playDisconnect);
                 if (stage == 2 && playDisconnect < 0) { close(); return; }
-                String safe = why == null ? "Baglanti hatasi" : why.replace('\n', ' ').replace('\r', ' ');
+                String safe = why == null ? "Bağlantı hatası" : why.replace('\n', ' ').replace('\r', ' ');
                 if (safe.length() > 500) safe = safe.substring(0, 500);
                 if (stage == 0) {
                     byte[] json = ("{\"text\":\"" + safe.replace('"', ' ').replace('\\', ' ') + "\"}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
@@ -194,7 +194,7 @@ class Proxy {
                 send(BotBase.packet(finishConfig, d -> {}));
                 for (byte[] b = read(); Codec.packetId(b) != finishConfig; b = read()) if (Codec.packetId(b) == infoId) settings = b;
                 stage = 2;
-                if (!bot.online()) { fail("Sunucu baglantisi: " + bot.reason); return; }
+                if (!bot.online()) { fail("Sunucu bağlantısı: " + bot.reason); return; }
                 Log.add(bot.name + " 3/4: dünya yükleniyor");
                 if (!bot.attach(this, epoch)) { fail("Sunucu geçiş sırasında dünya değiştirdi, tekrar Geç'e dokun"); return; }
                 Log.add(bot.name + " 4/4: dünya gönderildi");

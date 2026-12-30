@@ -9,8 +9,8 @@ import net.minecraft.client.Minecraft;
 /** Otomatik isler: tekrar baglanma (karakter basina, varsayilan kapali), sirayla baglanma, giris komutu. */
 final class Auto {
     private Auto() {}
-    private static final Path ON_FILE = FabricLoader.getInstance().getConfigDir().resolve("altmenu-tekrar.txt");
-    private static final Path CMD_FILE = FabricLoader.getInstance().getConfigDir().resolve("altmenu-giris.txt");
+    private static final Path ON_FILE = ConfigPaths.resolve("altmenu-tekrar.txt");
+    private static final Path CMD_FILE = ConfigPaths.resolve("altmenu-giris.txt");
     private static final Path KEY_FILE = Path.of(System.getProperty("user.home", "."), ".altmenu.key");
     private static final Set<String> ON = ConcurrentHashMap.newKeySet();
     /** Cozulemeyen satirlar silinmesin diye oldugu gibi saklanir. */

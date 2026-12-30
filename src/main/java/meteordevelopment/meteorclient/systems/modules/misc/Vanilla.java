@@ -22,7 +22,7 @@ public class Vanilla extends Module {
     );
 
     public Vanilla() {
-        super(Categories.Misc, "vanilla", "Switches between a clean game and your setup.");
+        super(Categories.Misc, "vanilla", "Temiz oyun ile ayarların arasında geçiş yapar.");
     }
 
     @Override

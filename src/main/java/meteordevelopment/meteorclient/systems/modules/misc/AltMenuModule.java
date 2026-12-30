@@ -37,14 +37,14 @@ public class AltMenuModule extends Module {
 
     private final Setting<Keybind> openKey = sgGeneral.add(new KeybindSetting.Builder()
         .name("open-key")
-        .description("AltMenu'yu acan tus.")
+        .description("AltMenu'yu açan tuş.")
         .defaultValue(Keybind.none())
         .build()
     );
 
     private final Setting<Keybind> mainKey = sgGeneral.add(new KeybindSetting.Builder()
         .name("main-account-key")
-        .description("Ana hesaba gecen tus.")
+        .description("Ana hesaba geçen tuş.")
         .defaultValue(Keybind.none())
         .build()
     );
@@ -58,7 +58,7 @@ public class AltMenuModule extends Module {
     private int ticks;
 
     public AltMenuModule() {
-        super(Categories.Misc, "altmenu", "Opens AltMenu.");
+        super(Categories.Misc, "altmenu", "AltMenu hesap menüsünü açar.");
 
         // Keys and the friend list work although this card is never "on"
         autoSubscribe = false;

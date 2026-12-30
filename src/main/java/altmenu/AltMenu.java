@@ -16,7 +16,7 @@ public class AltMenu implements ClientModInitializer {
     static final List<String> names = new java.util.concurrent.CopyOnWriteArrayList<>();
     static final Set<String> joining = new LinkedHashSet<>();
     static String main = "";
-    static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("altmenu.txt");
+    static final Path FILE = ConfigPaths.resolve("altmenu.txt");
 
     @Override public void onInitializeClient() {
         Codec.translate = k -> net.minecraft.locale.Language.getInstance().getOrDefault(k);

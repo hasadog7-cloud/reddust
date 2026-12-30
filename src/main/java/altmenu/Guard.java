@@ -8,7 +8,7 @@ import net.fabricmc.loader.api.FabricLoader;
 /** Karakter basina guven modu anahtarlari (sadece arkadaki karaktere uygulanir). */
 class Guard {
     static final int RANGE = 16; // blok
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("altmenu-koruma.txt");
+    private static final Path FILE = ConfigPaths.resolve("altmenu-koruma.txt");
     private static final Set<String> ON = ConcurrentHashMap.newKeySet(); // "oyuncu:isim" / "hasar:isim"
     static {
         try { if (Files.exists(FILE)) ON.addAll(Files.readAllLines(FILE)); } catch (Exception e) { Log.error("Guard", e); }

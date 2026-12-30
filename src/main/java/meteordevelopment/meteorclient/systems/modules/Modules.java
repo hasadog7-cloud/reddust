@@ -502,5 +502,7 @@ public class Modules extends System<Modules> {
         add(new WebhookNotify());
         add(new AltMenuModule());
         add(new Vanilla());
+        add(new AfkMode());
+        add(new PerformanceMode());
     }
 }

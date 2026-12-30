@@ -7,9 +7,9 @@ import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Hatalar ve asamalar: oyun icinde gorulur, config/altmenu-kayit.txt dosyasina da yazilir. */
+/** Hatalar ve aşamalar: oyun içinde görülür, config/altmenu/altmenu-kayit.txt dosyasına da yazılır. */
 class Log extends DarkScreen {
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("altmenu-kayit.txt");
+    private static final Path FILE = ConfigPaths.resolve("altmenu-kayit.txt");
     private static final List<String> LINES = new ArrayList<>();
     static {
         try { if (Files.exists(FILE)) LINES.addAll(Files.readAllLines(FILE)); } catch (Exception e) { e.printStackTrace(); }
@@ -127,7 +127,7 @@ class Log extends DarkScreen {
         button(done, x + 124, () -> {
             String text = report();
             minecraft.keyboardHandler.setClipboard(text);
-            try { Files.writeString(FabricLoader.getInstance().getConfigDir().resolve("altmenu-rapor.txt"), text); }
+            try { Files.writeString(ConfigPaths.resolve("altmenu-rapor.txt"), text); }
             catch (Exception e) { error("rapor yazma", e); }
             done = "Kopyalandı";
             rebuildWidgets();

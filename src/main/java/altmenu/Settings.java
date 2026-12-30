@@ -6,7 +6,7 @@ import net.fabricmc.loader.api.FabricLoader;
 /** Genel ayarlar. Su an tek ayar: sunucu kaynak paketi (varsayilan acik). */
 final class Settings {
     private Settings() {}
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("altmenu-texture.txt");
+    private static final Path FILE = ConfigPaths.resolve("altmenu-texture.txt");
     private static volatile boolean textures = load();
 
     private static boolean load() {
@@ -14,7 +14,7 @@ final class Settings {
     }
     static boolean textures() { return textures; }
 
-    private static final Path CARDS = FabricLoader.getInstance().getConfigDir().resolve("altmenu-kart.txt");
+    private static final Path CARDS = ConfigPaths.resolve("altmenu-kart.txt");
     private static int cards = loadCards();
     private static int loadCards() {
         try { return Math.max(1, Math.min(10, Integer.parseInt(Files.readString(CARDS).trim()))); } catch (Exception e) { return 10; }
